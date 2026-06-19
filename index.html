@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="it" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConvHub - Convertitore Universale & Strumenti</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons per icone moderne -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // Configurazione per personalizzare Tailwind (supporto dark mode tramite classe)
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Transizioni fluide per il cambio tema */
+        * {
+            transition: background-color 0.2s ease, border-color 0.2s ease, text-decoration-color 0.2s ease;
+        }
+        /* Rimuove le freccette standard dagli input numerici */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-full flex flex-col font-sans">
+
+    <!-- Header / Navigazione -->
+    <header class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-primary-500 text-white p-2 rounded-xl shadow-md shadow-primary-500/20">
+                    <i data-lucide="refresh-cw" class="w-6 h-6 animate-spin-slow"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-primary-600 to-indigo-600 dark:from-primary-400 dark:to-indigo-400 bg-clip-text text-transparent">
+                        ConvHub
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Strumenti di Conversione Rapida</p>
+                </div>
+            </div>
+
+            <!-- Controlli Header -->
+            <div class="flex items-center gap-3">
+                <!-- Toggle Dark Mode -->
+                <button id="theme-toggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all" aria-label="Cambia tema">
+                    <i id="theme-toggle-dark-icon" class="w-5 h-5 hidden" data-lucide="moon"></i>
+                    <i id="theme-toggle-light-icon" class="w-5 h-5 hidden" data-lucide="sun"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenuto Principale -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8">
+        
+        <!-- Tab di Navigazione Principale -->
+        <div class="p-1 bg-slate-200/80 dark:bg-slate-800/80 rounded-2xl max-w-2xl mx-auto mb-8 shadow-inner">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-1">
+                <button id="tab-currency" onclick="switchTab('currency')" class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm">
+                    <i data-lucide="coins" class="w-4 h-4"></i>
+                    Valute
+                </button>
+                <button id="tab-temp" onclick="switchTab('temp')" class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+                    <i data-lucide="thermometer" class="w-4 h-4"></i>
+                    Temp
+                </button>
+                <button id="tab-pressure" onclick="switchTab('pressure')" class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+                    <i data-lucide="gauge" class="w-4 h-4"></i>
+                    Pressioni
+                </button>
+                <button id="tab-percent" onclick="switchTab('percent')" class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+                    <i data-lucide="percent" class="w-4 h-4"></i>
+                    Percentuali
+                </button>
+            </div>
+        </div>
+
+        <!-- SEZIONE 1: CONVERTITORE DI VALUTE -->
+        <section id="section-currency" class="space-y-6 max-w-2xl mx-auto">
+            <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-100 dark:shadow-none">
+                
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="dollar-sign" class="text-primary-500"></i> Conversione Valuta
+                    </h2>
+                    <span id="rate-update-time" class="text-xs text-slate-400 dark:text-slate-500">Tassi offline di default</span>
+                </div>
+
+                <!-- Input Importo -->
+                <div class="mb-6">
+                    <label for="currency-amount" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Importo da convertire</label>
+                    <div class="relative">
+                        <input type="number" id="currency-amount" value="100" min="0" step="any" oninput="convertCurrency()" class="w-full text-2xl font-bold bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-4 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all">
+                        <span id="amount-clear" onclick="clearCurrencyInput()" class="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer transition-all">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Selettori Valuta (Origine -> Destinazione) -->
+                <div class="grid grid-cols-1 md:grid-cols-9 gap-4 items-center mb-8">
+                    <!-- Da -->
+                    <div class="md:col-span-4">
+                        <label for="currency-from" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Da</label>
+                        <select id="currency-from" onchange="convertCurrency()" class="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all cursor-pointer">
+                            <!-- Popolato dinamicamente da JS -->
+                        </select>
+                    </div>
+
+                    <!-- Bottone Scambia -->
+                    <div class="md:col-span-1 flex justify-center pt-2 md:pt-6">
+                        <button onclick="swapCurrencies()" class="p-3 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-primary-500 dark:hover:text-primary-400 shadow-md hover:scale-110 active:scale-95 transition-all" title="Inverti valute">
+                            <i data-lucide="arrow-left-right" class="w-5 h-5 hidden md:block"></i>
+                            <i data-lucide="arrow-up-down" class="w-5 h-5 md:hidden"></i>
+                        </button>
+                    </div>
+
+                    <!-- A -->
+                    <div class="md:col-span-4">
+                        <label for="currency-to" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">A</label>
+                        <select id="currency-to" onchange="convertCurrency()" class="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all cursor-pointer">
+                            <!-- Popolato dinamicamente da JS -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Box Risultato -->
+                <div class="bg-gradient-to-br from-primary-50 to-indigo-50/50 dark:from-slate-900 dark:to-slate-950 border border-primary-100/50 dark:border-slate-800 rounded-2xl p-6 text-center shadow-inner relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 opacity-5 dark:opacity-10 pointer-events-none">
+                        <i data-lucide="trending-up" class="w-40 h-40"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Risultato della conversione</p>
+                        <div id="currency-result" class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight break-all">
+                            --
+                        </div>
+                        <p id="currency-exchange-rate" class="text-xs text-slate-400 dark:text-slate-500 mt-2 font-mono">
+                            --
+                        </p>
+                    </div>
+                </div>
+
+                <!-- API Fetch Alert / Update Button -->
+                <div class="mt-6 flex flex-wrap gap-3 items-center justify-between pt-6 border-t border-slate-100 dark:border-slate-900">
+                    <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <span class="inline-flex h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <span>Stato tassi: <strong id="rates-status">Precaricati offline</strong></span>
+                    </div>
+                    <button id="btn-update-rates" onclick="fetchLiveRates()" class="flex items-center gap-2 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 py-1.5 px-3 rounded-lg hover:bg-primary-50 dark:hover:bg-slate-900 transition-all">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Aggiorna Tassi Live
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Tabella Tassi Popolari -->
+            <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl shadow-slate-100/50 dark:shadow-none">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <i data-lucide="list" class="w-4 h-4 text-indigo-500"></i> Tassi di Cambio di Riferimento (1 EUR)
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="popular-rates-grid">
+                    <!-- Popolato da JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SEZIONE 2: CONVERTITORE DI TEMPERATURE -->
+        <section id="section-temp" class="space-y-6 max-w-2xl mx-auto hidden">
+            <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-100 dark:shadow-none">
+                
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="thermometer" class="text-orange-500"></i> Conversione Temperatura
+                    </h2>
+                </div>
+
+                <!-- Input Valore Temperatura -->
+                <div class="mb-6">
+                    <label for="temp-value" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Temperatura da convertire</label>
+                    <div class="relative flex items-center">
+                        <input type="number" id="temp-value" value="20" step="any" oninput="convertTemperature()" class="w-full text-2xl font-bold bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-4 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all">
+                        <span id="temp-unit-display" class="absolute right-12 text-lg font-bold text-slate-400 dark:text-slate-500 font-mono">
+                            °C
+                        </span>
+                        <span id="temp-clear" onclick="clearTempInput()" class="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer transition-all">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Selettori Unità (Origine -> Destinazione) -->
+                <div class="grid grid-cols-1 md:grid-cols-9 gap-4 items-center mb-8">
+                    <!-- Da -->
+                    <div class="md:col-span-4">
+                        <label for="temp-from" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Da</label>
+                        <select id="temp-from" onchange="onTempUnitChange('from')" class="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all cursor-pointer">
+                            <option value="C" selected>Celsius (°C)</option>
+                            <option value="F">Fahrenheit (°F)</option>
+                            <option value="K">Kelvin (K)</option>
+                        </select>
+                    </div>
+
+                    <!-- Bottone Scambia -->
+                    <div class="md:col-span-1 flex justify-center pt-2 md:pt-6">
+                        <button onclick="swapTemperatures()" class="p-3 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-orange-500 dark:hover:text-orange-400 shadow-md hover:scale-110 active:scale-95 transition-all" title="Inverti scale">
+                            <i data-lucide="arrow-left-right" class="w-5 h-5 hidden md:block"></i>
+                            <i data-lucide="arrow-up-down" class="w-5 h-5 md:hidden"></i>
+                        </button>
+                    </div>
+
+                    <!-- A -->
+                    <div class="md:col-span-4">
+                        <label for="temp-to" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">A</label>
+                        <select id="temp-to" onchange="onTempUnitChange('to')" class="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 transition-all cursor-pointer">
+                            <option value="C">Celsius (°C)</option>
+                            <option value="F" selected>Fahrenheit (°F)</option>
+                            <option value="K">Kelvin (K)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Box Risultato -->
+                <div class="bg-gradient-to-br from-orange-50 to-amber-50/50 dark:from-slate-900 dark:to-slate-950 border border-orange-100/50 dark:border-slate-800 rounded-2xl p-6 text-center shadow-inner relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 opacity-5 dark:opacity-10 pointer-events-none">
+                        <i id="temp-bg-icon" data-lucide="thermometer-sun" class="w-40 h-40 text-orange-500"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Risultato della conversione</p>
+                        <div id="temp-result" class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                            --
+                        </div>
+                        <p id="temp-formula" class="text-xs text-slate-400 dark:text-slate-500 mt-2 font-mono">
+                            --
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Scheda Curiosità / Riferimenti Rapidi -->
+            <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl shadow-slate-100/50 dark:shadow-none">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-orange-500"></i> Punti di Riferimento Rapidi
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/50">
+                        <p class="font-bold text-slate-500 dark:text-slate-400 mb-1">Zero Assoluto</p>
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">-273.15 °C</p>
+                        <p class="text-slate-400 dark:text-slate-500 font-mono">-459.67 °F | 0 K</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/50">
+                        <p class="font-bold text-slate-500 dark:text-slate-400 mb-1">Congelamento Acqua</p>
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">0 °C</p>
+                        <p class="text-slate-400 dark:text-slate-500 font-mono">32 °F | 273.15 K</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/50">
+                        <p class="font-bold text-slate-500 dark:text-slate-400 mb-1">Ebollizione Acqua</p>
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">100 °C</p>
+                        <p class="text-slate-400 dark:text-slate-500 font-mono">212 °F | 373.15 K</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEZIONE 3: CONVERTITORE DI PRESSIONI -->
+        <section id="section-pressure" class="space-y-6 max-w-2xl mx-auto hidden">
+            <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-100 dark:shadow-none">
+                
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="gauge" class="text-teal-500"></i> Conversione Pressione
+                    </h2>
+                </div>
+
+                <!-- Input Valore Pressione -->
+                <div class="mb-6">
+                    <label for="pressure-value" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Pressione da convertire</label>
+                    <div class="relative flex items-center">
+                        <input type="number" id="pressure-value" value="1" step="any" oninput="convertPressure()" class="w-full text-2xl font-bold bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-4 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all">
+                        <span id="pressure-unit-display" class="absolute right-12 text-lg font-bold text-slate-400 dark:text-slate-500 font-mono">
+                            bar
+                        </span>
+                        <span id="pressure-clear" onclick="clearPressureInput()" class="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer transition-all">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Selettori Unità (Origine -> Destinazione) -->
+                <div class="grid grid-cols-1 md:grid-cols-9 gap-4 items-center mb-8">
+                    <!-- Da -->
+                    <div class="md:col-span-4">
+                        <label for="pressure-from" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Da</label>
+                        <select id="pressure-from" onchange="onPressureUnitChange('from')" class="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all cursor-pointer">
+                            <option value="bar" selected>Bar (bar)</option>
+                            <option value="psi">PSI (psi)</option>
+                            <option value="Pa">Pascal (Pa)</option>
+                            <option value="kPa">Kilopascal (kPa)</option>
+                            <option value="atm">Atmosfere (atm)</option>
+                        </select>
+                    </div>
+
+                    <!-- Bottone Scambia -->
+                    <div class="md:col-span-1 flex justify-center pt-2 md:pt-6">
+                        <button onclick="swapPressures()" class="p-3 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-teal-500 dark:hover:text-teal-400 shadow-md hover:scale-110 active:scale-95 transition-all" title="Inverti unità">
+                            <i data-lucide="arrow-left-right" class="w-5 h-5 hidden md:block"></i>
+                            <i data-lucide="arrow-up-down" class="w-5 h-5 md:hidden"></i>
+                        </button>
+                    </div>
+
+                    <!-- A -->
+                    <div class="md:col-span-4">
+                        <label for="pressure-to" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">A</label>
+                        <select id="pressure-to" onchange="onPressureUnitChange('to')" class="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3.5 text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all cursor-pointer">
+                            <option value="bar">Bar (bar)</option>
+                            <option value="psi" selected>PSI (psi)</option>
+                            <option value="Pa">Pascal (Pa)</option>
+                            <option value="kPa">Kilopascal (kPa)</option>
+                            <option value="atm">Atmosfere (atm)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Box Risultato -->
+                <div class="bg-gradient-to-br from-teal-50 to-emerald-50/50 dark:from-slate-900 dark:to-slate-950 border border-teal-100/50 dark:border-slate-800 rounded-2xl p-6 text-center shadow-inner relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 opacity-5 dark:opacity-10 pointer-events-none">
+                        <i data-lucide="gauge" class="w-40 h-40 text-teal-500"></i>
+                    </div>
+                    <div class="relative z-10">
+                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Risultato della conversione</p>
+                        <div id="pressure-result" class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                            --
+                        </div>
+                        <p id="pressure-formula" class="text-xs text-slate-400 dark:text-slate-500 mt-2 font-mono">
+                            --
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Scheda Punti di Riferimento Pressioni -->
+            <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl shadow-slate-100/50 dark:shadow-none">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-teal-500"></i> Punti di Riferimento Noti
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/50">
+                        <p class="font-bold text-slate-500 dark:text-slate-400 mb-1">Pressione Atmosferica Standard</p>
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">1 atm</p>
+                        <p class="text-slate-400 dark:text-slate-500 font-mono">1.01325 bar | 14.696 psi</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/50">
+                        <p class="font-bold text-slate-500 dark:text-slate-400 mb-1">Pneumatici Auto (Medio)</p>
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">~ 2.2 - 2.5 bar</p>
+                        <p class="text-slate-400 dark:text-slate-500 font-mono">32 - 36 psi</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/50">
+                        <p class="font-bold text-slate-500 dark:text-slate-400 mb-1">1 Bar in Pascal</p>
+                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">100.000 Pa</p>
+                        <p class="text-slate-400 dark:text-slate-500 font-mono">100 kPa</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEZIONE 4: CONVERTITORE DI PERCENTUALI -->
+        <section id="section-percent" class="space-y-6 max-w-2xl mx-auto hidden">
+            <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-100 dark:shadow-none">
+                
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i data-lucide="percent" class="text-indigo-500"></i> Calcolo Percentuali
+                    </h2>
+                </div>
+
+                <div class="space-y-8">
+                    <!-- Strumento 1: Trova il valore della percentuale -->
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800">
+                        <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-4">1. Calcola il valore di una percentuale</h3>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="text-sm font-medium text-slate-500">Quanto è il</span>
+                            <input type="number" id="percent-1-rate" value="10" oninput="calculatePercentage1()" class="w-20 text-center font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="text-sm font-medium text-slate-500">% di</span>
+                            <input type="number" id="percent-1-total" value="250" oninput="calculatePercentage1()" class="w-28 text-center font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="text-sm font-bold text-slate-500">?</span>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-200/50 dark:border-slate-800 flex items-center justify-between">
+                            <span class="text-xs text-slate-400">Risultato:</span>
+                            <span id="percent-1-result" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">25</span>
+                        </div>
+                    </div>
+
+                    <!-- Strumento 2: Trova l'incidenza percentuale -->
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800">
+                        <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-4">2. Calcola l'incidenza percentuale</h3>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <input type="number" id="percent-2-part" value="50" oninput="calculatePercentage2()" class="w-24 text-center font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="text-sm font-medium text-slate-500">su</span>
+                            <input type="number" id="percent-2-total" value="200" oninput="calculatePercentage2()" class="w-28 text-center font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="text-sm font-medium text-slate-500">che percentuale rappresenta?</span>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-200/50 dark:border-slate-800 flex items-center justify-between">
+                            <span class="text-xs text-slate-400">Risultato:</span>
+                            <span id="percent-2-result" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">25%</span>
+                        </div>
+                    </div>
+
+                    <!-- Strumento 3: Variazione percentuale (Incremento/Decremento) -->
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800">
+                        <h3 class="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wide mb-4">3. Calcola variazione percentuale (da - a)</h3>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="text-sm font-medium text-slate-500">Da un valore di</span>
+                            <input type="number" id="percent-3-start" value="80" oninput="calculatePercentage3()" class="w-24 text-center font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span class="text-sm font-medium text-slate-500">a un valore di</span>
+                            <input type="number" id="percent-3-end" value="100" oninput="calculatePercentage3()" class="w-24 text-center font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-200/50 dark:border-slate-800 flex items-center justify-between">
+                            <span class="text-xs text-slate-400">Variazione:</span>
+                            <div class="flex items-center gap-2">
+                                <span id="percent-3-indicator" class="hidden"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+                                <span id="percent-3-result" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">+25.00%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <p>© 2026 ConvHub. Creato con cura per GitHub.</p>
+            <div class="flex gap-4">
+                <a href="#" onclick="switchTab('currency'); return false;" class="hover:text-primary-500 dark:hover:text-primary-400 transition-colors">Valute live</a>
+                <span>•</span>
+                <a href="#" onclick="switchTab('temp'); return false;" class="hover:text-primary-500 dark:hover:text-primary-400 transition-colors">Temperature</a>
+                <span>•</span>
+                <a href="#" onclick="switchTab('pressure'); return false;" class="hover:text-primary-500 dark:hover:text-primary-400 transition-colors">Pressioni</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script Logica Applicazione -->
+    <script>
+        // --- GESTIONE DATI E CONFIGURAZIONI ---
+
+        // Elenco valute supportate con icone simulate o nomi completi
+        const currencies = {
+            EUR: { name: "Euro", symbol: "€", flag: "🇪🇺" },
+            USD: { name: "Dollaro Statunitense", symbol: "$", flag: "🇺🇸" },
+            GBP: { name: "Sterlina Britannica", symbol: "£", flag: "🇬🇧" },
+            JPY: { name: "Yen Giapponese", symbol: "¥", flag: "🇯🇵" },
+            CHF: { name: "Franco Svizzero", symbol: "CHF", flag: "🇨🇭" },
+            CAD: { name: "Dollaro Canadese", symbol: "CA$", flag: "🇨🇦" },
+            AUD: { name: "Dollaro Australiano", symbol: "A$", flag: "🇦🇺" },
+            CNY: { name: "Yuan Cinese", symbol: "元", flag: "🇨🇳" },
+            INR: { name: "Rupia Indiana", symbol: "₹", flag: "🇮🇳" },
+            BRL: { name: "Real Brasiliano", symbol: "R$", flag: "🇧🇷" },
+            MXN: { name: "Peso Messicano", symbol: "Mex$", flag: "🇲🇽" }
+        };
+
+        // Tassi di cambio statici (base EUR) in caso di offline / fallback iniziale
+        let exchangeRates = {
+            EUR: 1.0,
+            USD: 1.08,
+            GBP: 0.85,
+            JPY: 162.45,
+            CHF: 0.96,
+            CAD: 1.48,
+            AUD: 1.64,
+            CNY: 7.82,
+            INR: 90.15,
+            BRL: 5.54,
+            MXN: 18.25
+        };
+
+        // Fattori di conversione pressione basati su Pascal (Pa) come pivot
+        const pressureFactors = {
+            Pa: 1.0,
+            kPa: 1000.0,
+            bar: 100000.0,
+            psi: 6894.75729,
+            atm: 101325.0
+        };
+
+        // --- INIZIALIZZAZIONE ---
+        window.addEventListener('DOMContentLoaded', () => {
+            // Inizializza icone Lucide
+            lucide.createIcons();
+
+            // Setup Dark Mode in base alle preferenze del sistema o salvate
+            setupTheme();
+
+            // Popola i selettori di valuta
+            populateCurrencySelectors();
+
+            // Effettua le prime conversioni di default
+            convertCurrency();
+            convertTemperature();
+            convertPressure();
+            calculatePercentage1();
+            calculatePercentage2();
+            calculatePercentage3();
+
+            // Avvia la ricerca di tassi di cambio live all'avvio
+            fetchLiveRates();
+        });
+
+        // --- GESTIONE TEMA (DARK/LIGHT MODE) ---
+        function setupTheme() {
+            const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+            const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+            const themeToggleBtn = document.getElementById('theme-toggle');
+
+            // Verifica preferenze
+            if (localStorage.getItem('color-theme') === 'dark' || 
+                (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                themeToggleLightIcon.classList.remove('hidden');
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeToggleDarkIcon.classList.remove('hidden');
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                // Alterna icone
+                themeToggleDarkIcon.classList.toggle('hidden');
+                themeToggleLightIcon.classList.toggle('hidden');
+
+                // Alterna classe dark sul tag html
+                if (document.documentElement.classList.contains('dark')) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('color-theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('color-theme', 'dark');
+                }
+            });
+        }
+
+        // --- CAMBIO TAB (NAVIGAZIONE) ---
+        function switchTab(tabId) {
+            const tabs = ['currency', 'temp', 'pressure', 'percent'];
+            
+            tabs.forEach(t => {
+                const tabBtn = document.getElementById(`tab-${t}`);
+                const section = document.getElementById(`section-${t}`);
+                
+                if (t === tabId) {
+                    // Attiva tab e sezione corrente
+                    tabBtn.className = "flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-white dark:bg-slate-700 text-slate-800 dark:text-white shadow-sm";
+                    section.classList.remove('hidden');
+                } else {
+                    // Disattiva altre tab e sezioni
+                    tabBtn.className = "flex-1 flex items-center justify-center gap-2 py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200";
+                    section.classList.add('hidden');
+                }
+            });
+            
+            // Forza Lucide a ricaricare icone se necessario
+            lucide.createIcons();
+        }
+
+        // --- FUNZIONALITÀ VALUTE ---
+
+        function populateCurrencySelectors() {
+            const selectFrom = document.getElementById('currency-from');
+            const selectTo = document.getElementById('currency-to');
+
+            selectFrom.innerHTML = '';
+            selectTo.innerHTML = '';
+
+            Object.keys(currencies).forEach(code => {
+                const currency = currencies[code];
+                const optionText = `${currency.flag} ${code} - ${currency.name}`;
+                
+                // Opzione per "Da"
+                const optionFrom = new Option(optionText, code);
+                optionFrom.selected = (code === 'EUR');
+                selectFrom.add(optionFrom);
+
+                // Opzione per "A"
+                const optionTo = new Option(optionText, code);
+                optionTo.selected = (code === 'USD');
+                selectTo.add(optionTo);
+            });
+        }
+
+        function convertCurrency() {
+            const amountInput = document.getElementById('currency-amount');
+            const amount = parseFloat(amountInput.value);
+            const fromVal = document.getElementById('currency-from').value;
+            const toVal = document.getElementById('currency-to').value;
+            const resultBox = document.getElementById('currency-result');
+            const exchangeRateBox = document.getElementById('currency-exchange-rate');
+
+            // Controllo input vuoto o non numerico
+            if (isNaN(amount) || amountInput.value === '') {
+                resultBox.innerHTML = `<span class="text-slate-400 font-normal text-lg">Inserisci importo</span>`;
+                exchangeRateBox.textContent = '--';
+                return;
+            }
+
+            // Calcolo conversione basata sui tassi relativi all'EUR (nostro pivot)
+            const rateFrom = exchangeRates[fromVal];
+            const rateTo = exchangeRates[toVal];
+
+            // Tasso di conversione diretto da -> a
+            const directRate = rateTo / rateFrom;
+            const convertedAmount = amount * directRate;
+
+            // Formattazione localizzata del risultato
+            const formattedResult = new Intl.NumberFormat('it-IT', {
+                style: 'currency',
+                currency: toVal,
+                maximumFractionDigits: 4
+            }).format(convertedAmount);
+
+            resultBox.innerHTML = formattedResult;
+
+            // Mostra formula del tasso
+            const formattedRate = directRate.toFixed(5);
+            exchangeRateBox.textContent = `1 ${fromVal} = ${formattedRate} ${toVal}`;
+
+            // Aggiorna tabella tassi popolari in base alla valuta d'origine selezionata
+            updatePopularRatesTable(fromVal);
+        }
+
+        function swapCurrencies() {
+            const selectFrom = document.getElementById('currency-from');
+            const selectTo = document.getElementById('currency-to');
+
+            const temp = selectFrom.value;
+            selectFrom.value = selectTo.value;
+            selectTo.value = temp;
+
+            convertCurrency();
+        }
+
+        function clearCurrencyInput() {
+            const amountInput = document.getElementById('currency-amount');
+            amountInput.value = '';
+            amountInput.focus();
+            convertCurrency();
+        }
+
+        // Recupera tassi aggiornati in tempo reale da API pubblica (fallbacks pronti per robustezza)
+        async function fetchLiveRates() {
+            const statusEl = document.getElementById('rates-status');
+            const btnUpdate = document.getElementById('btn-update-rates');
+            const timeEl = document.getElementById('rate-update-time');
+
+            // Feedback visivo caricamento
+            btnUpdate.disabled = true;
+            btnUpdate.classList.add('opacity-50', 'cursor-not-allowed');
+            statusEl.textContent = "Aggiornamento in corso...";
+
+            let success = false;
+            let attempts = 0;
+            const maxRetries = 3;
+            let delay = 1000;
+
+            // Lista di endpoint alternativi gratuiti senza chiave obbligatoria per robustezza
+            const apis = [
+                () => fetch('https://open.er-api.com/v6/latest/EUR'),
+                () => fetch('https://api.exchangerate-api.com/v4/latest/EUR')
+            ];
+
+            for (let apiFunc of apis) {
+                if (success) break;
+                
+                while (attempts < maxRetries) {
+                    try {
+                        const response = await apiFunc();
+                        if (!response.ok) throw new Error("Errore risposta server");
+                        
+                        const data = await response.json();
+                        
+                        // Mappa i tassi ricevuti sulla nostra lista supportata
+                        const incomingRates = data.rates || data.conversion_rates;
+                        if (incomingRates) {
+                            Object.keys(exchangeRates).forEach(code => {
+                                if (incomingRates[code]) {
+                                    exchangeRates[code] = incomingRates[code];
+                                }
+                            });
+                            
+                            statusEl.innerHTML = `<span class="text-emerald-500 font-semibold">Tassi Live Online</span>`;
+                            const dateStr = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                            timeEl.textContent = `Ultimo aggiornamento live: ${dateStr}`;
+                            success = true;
+                            break; 
+                        }
+                    } catch (error) {
+                        attempts++;
+                        if (attempts < maxRetries) {
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            delay *= 2; 
+                        }
+                    }
+                }
+                attempts = 0; 
+                delay = 1000;
+            }
+
+            if (!success) {
+                statusEl.innerHTML = `<span class="text-amber-500 font-semibold">Tassi Statici (Offline)</span>`;
+                timeEl.textContent = "Errore di connessione. Uso tassi memorizzati.";
+            }
+
+            // Ripristina bottone
+            btnUpdate.disabled = false;
+            btnUpdate.classList.remove('opacity-50', 'cursor-not-allowed');
+            
+            // Riesegui la conversione con i nuovi tassi
+            convertCurrency();
+        }
+
+        // Popola o aggiorna la griglia dei tassi popolari
+        function updatePopularRatesTable(baseCurrencyCode) {
+            const grid = document.getElementById('popular-rates-grid');
+            grid.innerHTML = '';
+
+            // Selezioniamo fino a 4 tassi principali da mostrare (escludendo quello selezionato come base)
+            const popularCodes = ['EUR', 'USD', 'GBP', 'JPY', 'CHF'].filter(code => code !== baseCurrencyCode).slice(0, 4);
+
+            popularCodes.forEach(code => {
+                const rateFrom = exchangeRates[baseCurrencyCode];
+                const rateTo = exchangeRates[code];
+                const relativeRate = (rateTo / rateFrom).toFixed(4);
+
+                const itemHtml = `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-center hover:shadow-md transition-shadow">
+                        <div class="text-lg mb-1">${currencies[code].flag}</div>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">${code}</p>
+                        <p class="text-sm font-extrabold text-slate-900 dark:text-white mt-1 font-mono">${relativeRate}</p>
+                    </div>
+                `;
+                grid.innerHTML += itemHtml;
+            });
+        }
+
+        // --- FUNZIONALITÀ TEMPERATURE ---
+
+        function onTempUnitChange(type) {
+            const fromSelect = document.getElementById('temp-from');
+            const toSelect = document.getElementById('temp-to');
+            const unitDisplay = document.getElementById('temp-unit-display');
+
+            if (type === 'from') {
+                unitDisplay.textContent = `°${fromSelect.value}`;
+            }
+
+            convertTemperature();
+        }
+
+        function convertTemperature() {
+            const valInput = document.getElementById('temp-value');
+            const val = parseFloat(valInput.value);
+            const fromUnit = document.getElementById('temp-from').value;
+            const toUnit = document.getElementById('temp-to').value;
+            const resultBox = document.getElementById('temp-result');
+            const formulaBox = document.getElementById('temp-formula');
+            const bgIcon = document.getElementById('temp-bg-icon');
+
+            if (isNaN(val) || valInput.value === '') {
+                resultBox.innerHTML = `<span class="text-slate-400 font-normal text-lg">Inserisci valore</span>`;
+                formulaBox.textContent = '--';
+                return;
+            }
+
+            let celsius = 0;
+            let result = 0;
+            let formulaText = "";
+
+            if (fromUnit === 'C') {
+                celsius = val;
+            } else if (fromUnit === 'F') {
+                celsius = (val - 32) * 5/9;
+            } else if (fromUnit === 'K') {
+                celsius = val - 273.15;
+            }
+
+            if (toUnit === 'C') {
+                result = celsius;
+                if (fromUnit === 'F') {
+                    formulaText = `(${val}°F - 32) × 5/9 = ${result.toFixed(2)}°C`;
+                } else if (fromUnit === 'K') {
+                    formulaText = `${val}K - 273.15 = ${result.toFixed(2)}°C`;
+                } else {
+                    formulaText = "Stessa scala selezionata";
+                }
+            } else if (toUnit === 'F') {
+                result = (celsius * 9/5) + 32;
+                if (fromUnit === 'C') {
+                    formulaText = `(${val}°C × 9/5) + 32 = ${result.toFixed(2)}°F`;
+                } else if (fromUnit === 'K') {
+                    formulaText = `(${val}K - 273.15) × 9/5 + 32 = ${result.toFixed(2)}°F`;
+                } else {
+                    formulaText = "Stessa scala selezionata";
+                }
+            } else if (toUnit === 'K') {
+                result = celsius + 273.15;
+                if (fromUnit === 'C') {
+                    formulaText = `${val}°C + 273.15 = ${result.toFixed(2)}K`;
+                } else if (fromUnit === 'F') {
+                    formulaText = `(${val}°F - 32) × 5/9 + 273.15 = ${result.toFixed(2)}K`;
+                } else {
+                    formulaText = "Stessa scala selezionata";
+                }
+            }
+
+            updateTemperatureVisuals(celsius, bgIcon);
+
+            const formattedResult = toUnit === 'K' ? `${result.toFixed(2)} K` : `${result.toFixed(2)} °${toUnit}`;
+            resultBox.textContent = formattedResult;
+            formulaBox.textContent = formulaText;
+        }
+
+        function updateTemperatureVisuals(celsius, bgIcon) {
+            if (celsius <= 0) {
+                bgIcon.setAttribute('data-lucide', 'snowflake');
+                bgIcon.className = "w-40 h-40 text-sky-400 absolute -right-10 -bottom-10 opacity-5 dark:opacity-10 pointer-events-none transition-all";
+            } else if (celsius > 30) {
+                bgIcon.setAttribute('data-lucide', 'sun');
+                bgIcon.className = "w-40 h-40 text-amber-500 absolute -right-10 -bottom-10 opacity-5 dark:opacity-10 pointer-events-none transition-all";
+            } else {
+                bgIcon.setAttribute('data-lucide', 'thermometer-sun');
+                bgIcon.className = "w-40 h-40 text-orange-500 absolute -right-10 -bottom-10 opacity-5 dark:opacity-10 pointer-events-none transition-all";
+            }
+            lucide.createIcons(); 
+        }
+
+        function swapTemperatures() {
+            const selectFrom = document.getElementById('temp-from');
+            const selectTo = document.getElementById('temp-to');
+
+            const temp = selectFrom.value;
+            selectFrom.value = selectTo.value;
+            selectTo.value = temp;
+
+            onTempUnitChange('from');
+            onTempUnitChange('to');
+        }
+
+        // Rinomina per differenziare da input pressioni
+        function clearTempInput() {
+            const valInput = document.getElementById('temp-value');
+            valInput.value = '';
+            valInput.focus();
+            convertTemperature();
+        }
+
+
+        // --- FUNZIONALITÀ PRESSIONI ---
+
+        function onPressureUnitChange(type) {
+            const fromSelect = document.getElementById('pressure-from');
+            const unitDisplay = document.getElementById('pressure-unit-display');
+
+            if (type === 'from') {
+                unitDisplay.textContent = fromSelect.value;
+            }
+
+            convertPressure();
+        }
+
+        function convertPressure() {
+            const valInput = document.getElementById('pressure-value');
+            const val = parseFloat(valInput.value);
+            const fromUnit = document.getElementById('pressure-from').value;
+            const toUnit = document.getElementById('pressure-to').value;
+            const resultBox = document.getElementById('pressure-result');
+            const formulaBox = document.getElementById('pressure-formula');
+
+            if (isNaN(val) || valInput.value === '') {
+                resultBox.innerHTML = `<span class="text-slate-400 font-normal text-lg">Inserisci valore</span>`;
+                formulaBox.textContent = '--';
+                return;
+            }
+
+            // Conversione a Pascal (pivot)
+            const valInPascal = val * pressureFactors[fromUnit];
+            // Conversione finale da Pascal a unità di destinazione
+            const finalResult = valInPascal / pressureFactors[toUnit];
+
+            // Generazione etichette pulite per le formule
+            let formattedResult;
+            if (toUnit === 'Pa') {
+                formattedResult = `${finalResult.toLocaleString('it-IT', { maximumFractionDigits: 2 })} Pa`;
+            } else {
+                formattedResult = `${finalResult.toFixed(5).replace(/\.?0+$/, '')} ${toUnit}`;
+            }
+
+            resultBox.textContent = formattedResult;
+
+            // Genera la descrizione della formula applicata
+            const directRatio = pressureFactors[fromUnit] / pressureFactors[toUnit];
+            formulaBox.textContent = `Formula: moltiplica il valore per ${directRatio.toFixed(8).replace(/\.?0+$/, '')}`;
+        }
+
+        function swapPressures() {
+            const selectFrom = document.getElementById('pressure-from');
+            const selectTo = document.getElementById('pressure-to');
+
+            const temp = selectFrom.value;
+            selectFrom.value = selectTo.value;
+            selectTo.value = temp;
+
+            onPressureUnitChange('from');
+            onPressureUnitChange('to');
+        }
+
+        function clearPressureInput() {
+            const valInput = document.getElementById('pressure-value');
+            valInput.value = '';
+            valInput.focus();
+            convertPressure();
+        }
+
+
+        // --- FUNZIONALITÀ CALCOLO PERCENTUALI ---
+
+        // 1. Calcola il valore di una percentuale
+        function calculatePercentage1() {
+            const rateInput = document.getElementById('percent-1-rate');
+            const totalInput = document.getElementById('percent-1-total');
+            const resultBox = document.getElementById('percent-1-result');
+
+            const rate = parseFloat(rateInput.value);
+            const total = parseFloat(totalInput.value);
+
+            if (isNaN(rate) || isNaN(total)) {
+                resultBox.textContent = '--';
+                return;
+            }
+
+            const res = (rate / 100) * total;
+            resultBox.textContent = res.toFixed(4).replace(/\.?0+$/, '');
+        }
+
+        // 2. Calcola l'incidenza percentuale
+        function calculatePercentage2() {
+            const partInput = document.getElementById('percent-2-part');
+            const totalInput = document.getElementById('percent-2-total');
+            const resultBox = document.getElementById('percent-2-result');
+
+            const part = parseFloat(partInput.value);
+            const total = parseFloat(totalInput.value);
+
+            if (isNaN(part) || isNaN(total) || total === 0) {
+                resultBox.textContent = '--';
+                return;
+            }
+
+            const res = (part / total) * 100;
+            resultBox.textContent = `${res.toFixed(2).replace(/\.?0+$/, '')}%`;
+        }
+
+        // 3. Calcola variazione percentuale
+        function calculatePercentage3() {
+            const startInput = document.getElementById('percent-3-start');
+            const endInput = document.getElementById('percent-3-end');
+            const resultBox = document.getElementById('percent-3-result');
+            const indicator = document.getElementById('percent-3-indicator');
+
+            const start = parseFloat(startInput.value);
+            const end = parseFloat(endInput.value);
+
+            if (isNaN(start) || isNaN(end) || start === 0) {
+                resultBox.textContent = '--';
+                indicator.className = "hidden";
+                return;
+            }
+
+            const diff = end - start;
+            const percentDiff = (diff / start) * 100;
+
+            indicator.classList.remove('hidden');
+            
+            if (percentDiff > 0) {
+                indicator.innerHTML = `<i data-lucide="trending-up" class="w-4 h-4 text-emerald-500"></i>`;
+                resultBox.className = "text-lg font-extrabold text-emerald-600 dark:text-emerald-400";
+                resultBox.textContent = `+${percentDiff.toFixed(2)}%`;
+            } else if (percentDiff < 0) {
+                indicator.innerHTML = `<i data-lucide="trending-down" class="w-4 h-4 text-rose-500"></i>`;
+                resultBox.className = "text-lg font-extrabold text-rose-600 dark:text-rose-400";
+                resultBox.textContent = `${percentDiff.toFixed(2)}%`;
+            } else {
+                indicator.innerHTML = `<i data-lucide="minus" class="w-4 h-4 text-slate-400"></i>`;
+                resultBox.className = "text-lg font-extrabold text-slate-500";
+                resultBox.textContent = `0.00%`;
+            }
+
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
